@@ -255,12 +255,12 @@ def _worker(task: dict, stall_threshold: int = SIMPLE_STALL_SECS) -> None:
         if task_priority <= 1:
             mark_pending_eval(task_id, result, goal_id=goal_id)
             discord_notify(f"🔍 **Pending eval:** {title} — {summary}")
-            agent_message_post("argus", "task_pending_eval", f"{title}: {summary}", task_id=task_id)
+            agent_message_post("argus", "status", f"{title}: {summary}", task_id=task_id, meta={"event": "task_pending_eval"})
             end_episode(episode_id, "pending_eval", summary=summary)
         else:
             mark_completed(task_id, result, goal_id=goal_id)
             discord_notify(f"✅ **Done:** {title} — {summary}")
-            agent_message_post("argus", "task_complete", f"{title}: {summary}", task_id=task_id)
+            agent_message_post("argus", "status", f"{title}: {summary}", task_id=task_id, meta={"event": "task_complete"})
             end_episode(episode_id, "completed", summary=summary, outcome=summary)
 
     except Exception as e:
@@ -269,7 +269,7 @@ def _worker(task: dict, stall_threshold: int = SIMPLE_STALL_SECS) -> None:
         mark_failed(task_id, err, goal_id=goal_id)
         log_activity("error", err[:200], task_id=task_id)
         discord_notify(f"❌ **Failed:** {title} — {err[:120]}")
-        agent_message_post("argus", "task_failed", f"{title}: {err[:120]}", task_id=task_id)
+        agent_message_post("argus", "status", f"{title}: {err[:120]}", task_id=task_id, meta={"event": "task_failed"})
         end_episode(episode_id, "failed", summary=err[:200], outcome=err[:500])
     finally:
         with _lock:
