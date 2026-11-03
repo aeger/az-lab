@@ -57,10 +57,12 @@ Write-Host "Installed helper -> $ToolDir"
 
 $trayScript = Join-Path $ToolDir 'atlas-tray.ps1'
 
-# -STA is required for WinForms (the tray icon); -WindowStyle Hidden keeps the
-# PowerShell console out of the way. The tray owns the node child process.
-$action = New-ScheduledTaskAction -Execute 'powershell.exe' `
-    -Argument "-STA -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$trayScript`"" `
+# -STA is required for WinForms (the tray icon). The tray owns the node child
+# process. conhost --headless gives PowerShell a console with no window: with
+# Windows Terminal as the default terminal, -WindowStyle Hidden alone still
+# leaves an empty WT tab open on the desktop.
+$action = New-ScheduledTaskAction -Execute 'conhost.exe' `
+    -Argument "--headless powershell.exe -STA -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$trayScript`"" `
     -WorkingDirectory $ToolDir
 
 $trigger = New-ScheduledTaskTrigger -AtLogOn

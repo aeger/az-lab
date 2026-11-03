@@ -18,7 +18,7 @@
   (notify_seq in status.json), so toasts work with zero extra install.
 
   Launched by the Scheduled Task registered in install-atlas-helper.ps1:
-    powershell.exe -STA -NoProfile -WindowStyle Hidden -File atlas-tray.ps1
+    conhost.exe --headless powershell.exe -STA -NoProfile -WindowStyle Hidden -File atlas-tray.ps1
 #>
 #requires -version 5
 param(
