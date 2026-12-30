@@ -1,0 +1,7 @@
+# Mounted as /etc/hosts in az-memory-mcp ONLY.
+# The host's /etc/hosts blackholes Supabase (azlab-supabase-hold) so nothing else
+# on this box can load the free-plan database. Podman copies the host file into
+# every container; this mount is the single exemption.
+127.0.0.1	localhost
+::1	localhost ip6-localhost ip6-loopback
+192.168.1.181	host.containers.internal host.docker.internal

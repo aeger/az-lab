@@ -16,6 +16,10 @@ const SUPABASE_KEY = process.env.SUPABASE_SECRET_KEY!;
 const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || SUPABASE_KEY;
 const OLLAMA_URL = process.env.OLLAMA_URL || "http://ollama:11434";
 const EMBED_MODEL = process.env.EMBED_MODEL || "nomic-embed-text";
+// "off" = serve tools only, with zero database traffic while idle. Added for the
+// Supabase free plan, where background load starved the instance (Dec 2026).
+// Trade-off: rows written by direct SQL are not embedded until this is turned on.
+const BACKGROUND_JOBS = (process.env.MEMORY_BACKGROUND_JOBS || "on").toLowerCase() !== "off";
 
 const R2_ACCOUNT_ID = process.env.R2_ACCOUNT_ID || "";
 const R2_ACCESS_KEY_ID = process.env.R2_ACCESS_KEY_ID || "";
@@ -3960,6 +3964,10 @@ app.listen(PORT, "0.0.0.0", async () => {
   const toolCount = cachedToolCount!;
   console.log(`Memory MCP Server v${SERVER_VERSION} — http://0.0.0.0:${PORT}/mcp (${toolCount} tools, R2: ${r2Enabled ? "enabled" : "disabled"}, HA: ${haEnabled ? "enabled" : "disabled"}, AIP: ${AIP_SECRET ? "enabled" : "disabled"})`);
   console.log(`Health check — http://0.0.0.0:${PORT}/health`);
+  if (!BACKGROUND_JOBS) {
+    console.log("[lite] MEMORY_BACKGROUND_JOBS=off — tools only: no startup migrations, realtime, staleness, audit or backfill");
+    return;
+  }
   await applyStartupMigrations();
   startMemorySyncListener();
   startStalenessJob(supabase);

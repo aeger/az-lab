@@ -17,6 +17,9 @@ services:
       - R2_SECRET_ACCESS_KEY=${R2_SECRET_ACCESS_KEY}
       - R2_BUCKET=${R2_BUCKET}
       - PORT=3100
+      # Supabase free plan: tools only, no background DB work. Set to "on" in .env
+      # to restore startup migrations, realtime, staleness, audit and backfill.
+      - MEMORY_BACKGROUND_JOBS=${MEMORY_BACKGROUND_JOBS:-off}
       - OLLAMA_URL=http://ollama:11434
       - EMBED_MODEL=nomic-embed-text
       # Embedding backend selector (2026-07-24 research rec 1 — kill the Ollama
@@ -74,6 +77,13 @@ services:
       tei-reranker:
         condition: service_healthy
         required: false
+    # The host blackholes Supabase in /etc/hosts (azlab-supabase-hold), and
+    # systemd-resolved honours that too. These two settings exempt this container
+    # only. See hosts.memory-mcp.
+    dns:
+      - 192.168.99.2
+    volumes:
+      - ./hosts.memory-mcp:/etc/hosts:ro
     ports:
       - "127.0.0.1:3100:3100"
     networks:
